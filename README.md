@@ -26,8 +26,17 @@ Notas de **uma unidade** testada em dezembro de 2026. Nada aqui é "o caminho of
 - [`docs/multitool-ssh.md`](docs/multitool-ssh.md): Multitool com rede e SSH por chave (para ler a NAND sem tela).
 - [`docs/hardware.md`](docs/hardware.md): levantamento do hardware (dados do modelo).
 - [`tools/fazer-cartao-hibrido.py`](tools/fazer-cartao-hibrido.py): transforma as imagens originais (`.img.xz` do Armbian e do Multitool) na imagem híbrida, sem root, e pode gravar no cartão.
+- [`tools/compilar-driver-no-cartao.sh`](tools/compilar-driver-no-cartao.sh): compila no PC (compilação cruzada) o driver Wi-Fi para o kernel que já está instalado num cartão pronto e grava o `.ko` no cartão. **Ainda não testado de ponta a ponta** (a sintaxe e as dependências foram conferidas).
 - [`tools/dt2txt.py`](tools/dt2txt.py): converte `/proc/device-tree` do Android em texto.
 - [`templates/`](templates/): arquivos de exemplo (MAC próprio, SSH por chave, rotas por origem, serviço do Multitool). Todos com valores de exemplo.
+
+## Wi-Fi: manter o driver a cada kernel
+
+O kernel não tem interface estável para módulos: um `.ko` só carrega no kernel exato para o qual foi compilado (o *vermagic* inclui a versão). O `ssv6051` do Armbian é compilado junto com o kernel; o `ssv6x5x` é de fora, então alguém precisa compilá-lo a cada kernel novo.
+
+- No `current`, o `rk322x-config` **não** trata o Wi-Fi (a escolha e o blacklist só valem no kernel legado 4.4); o blacklist do `ssv6051` é manual.
+- O pacote de cabeçalhos do Armbian compila ferramentas na própria caixa ao configurar: nesta unidade, instalar `dkms` + cabeçalhos + `build-essential` levou ~13 min 40 s num cartão SD (Cortex-A7 ×4, 1 GB de RAM). O `full-upgrade` para um kernel novo levou ~10 min 48 s.
+- O nome da interface do cabo muda entre kernels (`end0` → `eth0`); use `match: name: "e*"` no netplan.
 
 ## O que **não** tem aqui, de propósito
 
