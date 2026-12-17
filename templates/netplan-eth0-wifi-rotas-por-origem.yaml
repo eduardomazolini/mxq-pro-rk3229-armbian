@@ -2,10 +2,14 @@
 # Duas interfaces na mesma sub-rede: uma tabela de rotas por interface, escolhida pelo IP de origem.
 # Assim "iperf3 -B <ip>" e qualquer teste saem de fato pela interface certa.
 # Troque 192.0.2.x pelos seus IPs (reservas no DHCP do roteador) e 192.0.2.1 pelo seu gateway.
+# O nome da interface do cabo muda entre kernels (end0 -> eth0 num full-upgrade). Reconheça por padrão, não por nome fixo:
+# sem isso a rede cai depois da atualização (o netplan procura uma interface que não existe mais).
 network:
   version: 2
   ethernets:
-    eth0:
+    cabo:
+      match:
+        name: "e*"
       dhcp4: true
       dhcp6: true
       routes:

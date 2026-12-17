@@ -1,6 +1,7 @@
 # /etc/systemd/network/10-eth-mac.link
 # Dá ao Linux um MAC próprio no cabo (evita o MAC de fábrica, que o Android também usa).
-# Não define Name=: a interface mantém o nome do kernel (eth0 aqui); use o mesmo nome no netplan.
+# Atenção: o NOME da interface muda entre kernels (end0 no 6.18.64, eth0 no 6.18.68). Este arquivo não fixa o nome;
+# por isso o netplan deve reconhecer a interface por padrão (match: name: "e*"), ver netplan-*.yaml.
 # Troque o MAC por um "localmente administrado" seu (2º dígito hexa 2, 6, A ou E).
 [Match]
 OriginalName=eth0 end0 eth1 end1

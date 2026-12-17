@@ -42,4 +42,4 @@ A NAND **não é tocada**: sem o cartão, a caixa volta ao Android. É a diferen
 
 - O MAC de fábrica do cabo é o mesmo que o Android usa; dê ao Linux um MAC próprio (`templates/10-eth-mac.link`) se tiver regras de roteador por MAC. O Multitool, por sua vez, sobe com **MAC aleatório** a cada boot.
 - O pacote `linux-u-boot-rk322x-box-current` só regrava o bootloader no disco se `FORCE_UBOOT_UPDATE=yes` (padrão: não). Um `armbian-upgrade` normal **não** desfaz o cartão híbrido; não defina essa variável.
-- Interface do cabo: aqui é `eth0` (o nome `end0` vem de outra caixa/kernel). O `netplan` só configura o nome que ele cita; confira com `networkctl`.
+- **O nome da interface do cabo muda com o kernel:** `end0` no 6.18.64 (imagem original) e `eth0` no 6.18.68 (depois do `full-upgrade`). O primeiro boot grava o netplan com `end0`; depois da atualização a rede cai (`networkctl` mostra `eth0 unmanaged`). Use `match: name: "e*"` no netplan (ver `templates/`).
