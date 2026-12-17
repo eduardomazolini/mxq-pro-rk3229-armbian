@@ -43,3 +43,13 @@ A NAND **não é tocada**: sem o cartão, a caixa volta ao Android. É a diferen
 - O MAC de fábrica do cabo é o mesmo que o Android usa; dê ao Linux um MAC próprio (`templates/10-eth-mac.link`) se tiver regras de roteador por MAC. O Multitool, por sua vez, sobe com **MAC aleatório** a cada boot.
 - O pacote `linux-u-boot-rk322x-box-current` só regrava o bootloader no disco se `FORCE_UBOOT_UPDATE=yes` (padrão: não). Um `armbian-upgrade` normal **não** desfaz o cartão híbrido; não defina essa variável.
 - **O nome da interface do cabo muda com o kernel:** `end0` no 6.18.64 (imagem original) e `eth0` no 6.18.68 (depois do `full-upgrade`). O primeiro boot grava o netplan com `end0`; depois da atualização a rede cai (`networkctl` mostra `eth0 unmanaged`). Use `match: name: "e*"` no netplan (ver `templates/`).
+
+## O idbloader do Multitool conhece a NAND; o do Armbian não
+
+O post do mantenedor diz que "o bootloader da NAND é um `idbloader` comum, com alguns bits para acessar a flash". Conferido nas *strings* dos dois idbloaders (setores 64 a 511) desta unidade:
+
+| | Armbian oficial | Multitool |
+|---|---|---|
+| Strings de NAND, FTL ou flash | só `Trying to boot from %s` e `supports-emmc` | 33, entre elas `FTL version: 5.0.56 20190508`, `FtlBbmTblFlush`, `FtlSysBlkInit error, format device!` |
+
+O do Multitool carrega o **FTL da Rockchip**, a camada que gerencia a NAND; o do Armbian é só SPL mainline. Isso é coerente com o contorno funcionar (idbloader "NAND-aware"), mas **não** prova a causa: sem console serial não se sabe se a caixa só dá partida com um idbloader que reconheça a NAND ou se a diferença está noutro ponto da cadeia. Também não dá ao Linux 6.18 um driver para usar a NAND como disco.
