@@ -1,0 +1,13 @@
+# /etc/systemd/system/multitool-ssh.service dentro do rootfs (squashfs) do Multitool, ligado em multi-user.target.wants/
+# O Multitool sobe com MAC aleatório a cada boot; este serviço fixa um MAC, desliga o IPv6, sobe o dropbear só por chave e pede DHCP.
+[Unit]
+Description=Rede (MAC fixo, DHCP IPv4 no cabo, sem IPv6) e SSH por chave no Multitool
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'sysctl -w net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1; ip link set eth0 down; ip link set eth0 address 02:00:00:00:00:02; ip link set eth0 up; /usr/sbin/dropbear -s -p 22 -P /run/dropbear.pid; dhclient -1 -lf /run/dhclient.leases -pf /run/dhclient.pid eth0 || true'
+
+[Install]
+WantedBy=multi-user.target

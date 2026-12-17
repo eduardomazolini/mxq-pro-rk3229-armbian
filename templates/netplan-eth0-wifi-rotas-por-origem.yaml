@@ -1,0 +1,27 @@
+# /etc/netplan/30-ethernets-dhcp.yaml  e  /etc/netplan/40-wifi.yaml (chmod 600: o segundo tem a senha do Wi-Fi)
+# Duas interfaces na mesma sub-rede: uma tabela de rotas por interface, escolhida pelo IP de origem.
+# Assim "iperf3 -B <ip>" e qualquer teste saem de fato pela interface certa.
+# Troque 192.0.2.x pelos seus IPs (reservas no DHCP do roteador) e 192.0.2.1 pelo seu gateway.
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: true
+      dhcp6: true
+      routes:
+        - {to: 192.0.2.0/24, scope: link, table: 101}
+        - {to: default, via: 192.0.2.1, table: 101}
+      routing-policy:
+        - {from: 192.0.2.60, table: 101, priority: 101}
+  wifis:
+    wlan0:
+      dhcp4: true
+      dhcp6: true
+      access-points:
+        "NOME-DA-REDE":
+          password: "SENHA"
+      routes:
+        - {to: 192.0.2.0/24, scope: link, table: 100}
+        - {to: default, via: 192.0.2.1, table: 100}
+      routing-policy:
+        - {from: 192.0.2.58, table: 100, priority: 100}

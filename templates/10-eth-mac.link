@@ -1,0 +1,9 @@
+# /etc/systemd/network/10-eth-mac.link
+# Dá ao Linux um MAC próprio no cabo (evita o MAC de fábrica, que o Android também usa) e fixa o nome da interface.
+# Troque o MAC por um "localmente administrado" seu (2º dígito hexa 2, 6, A ou E).
+[Match]
+OriginalName=eth0 end0 eth1 end1
+
+[Link]
+MACAddress=02:00:00:00:00:01
+Name=eth0
